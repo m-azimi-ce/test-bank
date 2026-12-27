@@ -1,0 +1,138 @@
+﻿<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>بانک تست | تمرین مدار منطقی</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" type="module"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./" aria-label="خانهٔ بانک تست">
+        <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>بانک تست</span>
+      </a>
+      <nav aria-label="ناوبری اصلی">
+        <button type="button" id="practice-nav" aria-current="page">تمرین</button>
+        <button type="button" id="sources-nav">منابع</button>
+      </nav>
+      <span class="header-caption">آمادگی آزمون <i aria-hidden="true"></i> <span id="header-topic">مدار منطقی</span></span>
+    </div>
+  </header>
+  <main class="shell">
+    <section id="setup">
+      <div class="hero">
+        <canvas id="hero-art" aria-hidden="true"></canvas>
+        <div class="hero-copy">
+          <p class="hero-kicker"><i aria-hidden="true"></i> <span id="hero-topic">بانک سؤالات مدار منطقی</span></p>
+          <h1 id="hero-title">تمرین مدار منطقی</h1>
+          <p>فصل‌های دلخواهت را انتخاب کن، به تست‌ها جواب بده و پاسخ تشریحی هر سؤال را از منبع اصلی بررسی کن.</p>
+        </div>
+      </div>
+      <div class="setup-grid">
+        <form id="settings" class="panel settings" aria-labelledby="settings-title">
+          <div class="section-heading">
+            <span class="heading-icon" aria-hidden="true"><span class="icon tune"></span></span>
+            <div><h2 id="settings-title">تنظیمات تمرین</h2><p>مبحث، فصل‌ها و تعداد سؤال را مشخص کن.</p></div>
+          </div>
+          <div class="topic-field">
+            <label for="topic">مبحث</label>
+            <div class="select-wrap"><select id="topic" disabled><option>مدار منطقی</option></select></div>
+          </div>
+          <fieldset class="unit-field">
+            <legend class="sr-only">فصل‌های تمرین</legend>
+            <div class="field-heading"><span>فصل‌های تمرین</span><button type="button" class="text-button" id="toggle-units" disabled>حذف انتخاب‌ها</button></div>
+            <div class="units" id="units"></div>
+          </fieldset>
+          <div class="count-field">
+            <div class="count-heading"><label for="count">تعداد سؤال</label><small id="pool-limit"></small></div>
+            <div class="count-controls">
+              <div class="stepper">
+                <button type="button" id="decrement" aria-label="کم کردن تعداد سؤال">−</button>
+                <input id="count" name="count" type="text" inputmode="numeric" autocomplete="off" value="۱۰" aria-describedby="pool-limit">
+                <button type="button" id="increment" aria-label="زیاد کردن تعداد سؤال">+</button>
+              </div>
+              <div id="presets" class="presets" aria-label="تعدادهای پیشنهادی"></div>
+            </div>
+          </div>
+          <p id="settings-error" class="settings-error" role="status"></p>
+        </form>
+        <aside class="setup-side">
+          <section class="panel overview" aria-labelledby="overview-title">
+            <div class="section-heading">
+              <span class="heading-icon" aria-hidden="true"><span class="icon stack"></span></span>
+              <div><h2 id="overview-title">خلاصه تمرین</h2><p id="overview-topic">مدار منطقی</p></div>
+            </div>
+            <dl class="overview-list">
+              <div><dt>فصل‌های انتخاب‌شده</dt><dd id="summary-units">—</dd></div>
+              <div><dt>سؤالات در دسترس</dt><dd id="summary-available">—</dd></div>
+              <div><dt>تعداد سؤالات تمرین</dt><dd id="summary-count">—</dd></div>
+            </dl>
+            <button type="submit" form="settings" class="primary-button" id="start" disabled>شروع تمرین <span aria-hidden="true">←</span></button>
+            <p class="overview-note">سؤال‌ها به‌صورت تصادفی انتخاب می‌شوند.</p>
+          </section>
+          <div class="hint">
+            <span class="hint-icon" aria-hidden="true">؟</span>
+            <div><h3>پاسخ تشریحی</h3><p>پاسخ هر سؤال پنهان است و هر وقت بخواهی می‌توانی آن را باز کنی.</p></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="practice" hidden aria-labelledby="question-title">
+      <button type="button" class="back-button" id="back"><span aria-hidden="true">→</span> تنظیمات تمرین</button>
+      <div class="practice-grid">
+        <article class="panel question-panel">
+          <div class="question-heading">
+            <div>
+              <p id="question-source"></p>
+              <h1 id="question-title" tabindex="-1"></h1>
+            </div>
+            <a class="source-link" id="open-source" target="_blank" rel="noopener">صفحهٔ منبع <span aria-hidden="true">↗</span></a>
+          </div>
+          <div id="question-content" class="pdf-content"></div>
+          <fieldset id="options-field" class="options-field">
+            <legend>انتخاب پاسخ</legend>
+            <div id="choices" class="choices"></div>
+          </fieldset>
+          <button id="reveal" type="button" class="reveal-button" aria-expanded="false" aria-controls="answer">نمایش پاسخ تشریحی</button>
+          <section id="answer" hidden aria-label="پاسخ تشریحی">
+            <div class="answer-header"><strong id="answer-label"></strong><span id="answer-result"></span></div>
+            <div id="answer-content" class="pdf-content"></div>
+          </section>
+          <div class="question-nav">
+            <button type="button" id="previous" class="secondary-button"><span aria-hidden="true">→</span> قبلی</button>
+            <button type="button" id="next" class="primary-button">بعدی <span aria-hidden="true">←</span></button>
+          </div>
+        </article>
+        <aside class="panel progress-panel" aria-labelledby="progress-title">
+          <h2 id="progress-title">پیشرفت تمرین</h2>
+          <p id="progress-text"></p>
+          <progress id="progress-bar" aria-labelledby="progress-title"></progress>
+          <div id="question-jump" class="question-jump" aria-label="رفتن به سؤال"></div>
+          <button type="button" id="show-results" class="text-button">مشاهدهٔ خلاصهٔ نتیجه</button>
+        </aside>
+      </div>
+    </section>
+
+    <section id="results" class="panel results-panel" hidden aria-labelledby="results-title">
+      <h1 id="results-title" tabindex="-1">نتیجهٔ تمرین</h1>
+      <p id="results-description"></p>
+      <dl id="result-stats" class="result-stats"></dl>
+      <div id="result-questions" class="result-questions"></div>
+      <div class="result-actions">
+        <button type="button" class="primary-button" id="new-session">تمرین جدید <span aria-hidden="true">←</span></button>
+        <button type="button" class="secondary-button" id="resume">بازگشت به سؤال‌ها</button>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="shell"><span>بانک تست</span><span>تمرین با سؤالات و پاسخ‌های منبع اصلی</span></div></footer>
+  <dialog id="sources-dialog" aria-labelledby="sources-title">
+    <div class="dialog-header"><h2 id="sources-title">منابع تمرین</h2><form method="dialog"><button aria-label="بستن" class="dialog-close">×</button></form></div>
+    <ul id="source-list" class="source-list"></ul>
+  </dialog>
+</body>
+</html>
