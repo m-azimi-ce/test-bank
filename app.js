@@ -112,7 +112,7 @@ function start(event) {
   goTo(0);
 }
 
-function pdfImages(parts, record, answer = false) {
+function pdfImages(parts, record, {answer = false, hint = false} = {}) {
   const links = parts.map((part, index) => {
     const link = document.createElement('a');
     link.href = './' + part.asset;
@@ -127,7 +127,7 @@ function pdfImages(parts, record, answer = false) {
     link.append(image);
     return link;
   });
-  if (!answer) {
+  if (hint) {
     const hint = document.createElement('p');
     hint.className = 'pdf-mobile-note';
     hint.textContent = 'برای بزرگ‌نمایی، روی تصویر سؤال بزن.';
@@ -149,7 +149,8 @@ function renderQuestion() {
   $('question-source').textContent = 'فصل ' + number(record.chapter) + ' · ' + record.unit.title;
   $('question-title').textContent = 'سؤال ' + number(current + 1) + ' از ' + number(session.length);
   $('open-source').href = './' + record.unit.pdf + '#page=' + record.question.question[0].page;
-  $('question-content').replaceChildren(...pdfImages(record.question.question, record));
+  $('question-content').replaceChildren(...pdfImages(record.question.question, record, {hint: true}));
+  renderContext(record);
   $('answer-content').replaceChildren();
   $('choices').replaceChildren(...[1, 2, 3, 4].map((choice) => {
     const label = document.createElement('label');
@@ -170,6 +171,21 @@ function renderQuestion() {
   renderProgress();
 }
 
+function renderContext(record) {
+  const details = $('question-context');
+  const references = record.question.contextQuestions ?? [];
+  const questions = references.map((number) => record.unit.questions.find((question) => question.number === number)).filter(Boolean);
+  details.hidden = questions.length === 0;
+  details.open = false;
+  $('context-summary').textContent = questions.length > 1 ? 'صورت سؤال‌های مرجع' : 'صورت سؤال مرجع';
+  $('context-content').replaceChildren(...questions.map((question) => {
+    const content = document.createElement('div');
+    content.className = 'pdf-content';
+    content.append(...pdfImages(question.question, {...record, question}));
+    return content;
+  }));
+}
+
 function renderAnswer() {
   const {selected, question, open} = session[current];
   const correct = question.correct;
@@ -186,7 +202,7 @@ function renderAnswer() {
   $('answer-label').textContent = correct.length ? optionHeading + correct.map(number).join(' و ') : 'پاسخ منبع · بدون گزینهٔ درست';
   $('answer-result').textContent = selected === null || !correct.length ? '' : correct.includes(selected) ? 'پاسخ درست' : 'پاسخ نادرست';
   if (!$('answer-content').childElementCount) {
-    $('answer-content').replaceChildren(...pdfImages(question.answer, session[current], true));
+    $('answer-content').replaceChildren(...pdfImages(question.answer, session[current], {answer: true}));
   }
 }
 
@@ -283,42 +299,55 @@ function drawHero() {
       ctx.stroke();
     }
   });
-  const chip = ctx.createLinearGradient(0,54,0,163);
-  chip.addColorStop(0,'#254c91');
-  chip.addColorStop(1,'#18376d');
-  ctx.lineWidth=1.4;
-  ctx.strokeStyle='#6593e3ab';
+  const card = ctx.createLinearGradient(0, 52, 0, 168);
+  card.addColorStop(0, '#254c91');
+  card.addColorStop(1, '#18376d');
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = '#6593e3ab';
   ctx.beginPath();
-  ctx.roundRect(184,54,122,112,13);
-  ctx.fillStyle=chip;
+  ctx.roundRect(184, 52, 122, 116, 13);
+  ctx.fillStyle = card;
   ctx.fill();
   ctx.stroke();
   ctx.beginPath();
-  ctx.roundRect(194,64,102,92,8);
-  ctx.strokeStyle='#90b2f048';
+  ctx.roundRect(194, 62, 102, 96, 8);
+  ctx.strokeStyle = '#90b2f048';
   ctx.stroke();
-  ctx.strokeStyle='#87b1ffb5';
-  ctx.lineWidth=1.7;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#d2e3ff';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  for(let offset=0;offset<4;offset++){
-    const x=208+25*offset;
-    const y=73+25*offset;
-    ctx.moveTo(x,45);ctx.lineTo(x,54);
-    ctx.moveTo(x,166);ctx.lineTo(x,175);
-    ctx.moveTo(175,y);ctx.lineTo(184,y);
-    ctx.moveTo(306,y);ctx.lineTo(315,y);
+  for (const y of [86, 110, 134]) {
+    ctx.moveTo(212, y);
+    ctx.lineTo(217, y + 5);
+    ctx.lineTo(226, y - 5);
+    ctx.moveTo(237, y);
+    ctx.lineTo(278, y);
   }
   ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(228,90);ctx.lineTo(241,90);
-  ctx.bezierCurveTo(268,90,268,130,241,130);
-  ctx.lineTo(228,130);ctx.closePath();
-  ctx.moveTo(216,101);ctx.lineTo(228,101);
-  ctx.moveTo(216,119);ctx.lineTo(228,119);
-  ctx.moveTo(262,110);ctx.lineTo(276,110);
-  ctx.strokeStyle='#d2e3ff';
-  ctx.lineWidth=2;
-  ctx.stroke();
+}
+
+function renderSources() {
+  $('source-list').replaceChildren(...catalog.map((topic) => {
+    const group = document.createElement('section');
+    const heading = document.createElement('h3');
+    heading.textContent = topic.title;
+    const list = document.createElement('ul');
+    list.className = 'source-list';
+    list.replaceChildren(...topic.units.map((unit, index) => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = './' + unit.pdf;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = 'فصل ' + number(index + 1) + ' · ' + unit.title;
+      item.append(link);
+      return item;
+    }));
+    group.append(heading, list);
+    return group;
+  }));
 }
 
 $('settings').addEventListener('submit', start);
@@ -390,17 +419,7 @@ try {
   topics.disabled = catalog.length === 1;
   $('toggle-units').disabled = false;
   showUnits();
-  $('source-list').replaceChildren(...catalog.flatMap((topic) => topic.units.map((unit, index) => {
-    const item = document.createElement('li');
-    const link = document.createElement('a');
-    link.href = './' + unit.pdf;
-    link.target = '_blank';
-    link.rel = 'noopener';
-    link.textContent = 'فصل ' + number(index + 1) + ' · ' + unit.title;
-    if (catalog.length > 1) link.textContent = topic.title + ' · ' + link.textContent;
-    item.append(link);
-    return item;
-  })));
+  renderSources();
 } catch (error) {
   $('settings-error').textContent = 'بارگیری بانک سؤال ممکن نشد. صفحه را دوباره بارگیری کن.';
   console.error(error);

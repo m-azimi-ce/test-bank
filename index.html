@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7fb">
-  <title>بانک تست | تمرین مدار منطقی</title>
+  <title>بانک تست | تمرین آزمون</title>
   <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" type="module"></script>
 </head>
@@ -19,7 +19,7 @@
         <button type="button" id="practice-nav" aria-current="page">تمرین</button>
         <button type="button" id="sources-nav">منابع</button>
       </nav>
-      <span class="header-caption">آمادگی آزمون <i aria-hidden="true"></i> <span id="header-topic">مدار منطقی</span></span>
+      <span class="header-caption">آمادگی آزمون <i aria-hidden="true"></i> <span id="header-topic"></span></span>
     </div>
   </header>
   <main class="shell">
@@ -27,8 +27,8 @@
       <div class="hero">
         <canvas id="hero-art" aria-hidden="true"></canvas>
         <div class="hero-copy">
-          <p class="hero-kicker"><i aria-hidden="true"></i> <span id="hero-topic">بانک سؤالات مدار منطقی</span></p>
-          <h1 id="hero-title">تمرین مدار منطقی</h1>
+          <p class="hero-kicker"><i aria-hidden="true"></i> <span id="hero-topic">بانک سؤالات</span></p>
+          <h1 id="hero-title">تمرین آزمون</h1>
           <p>فصل‌های دلخواهت را انتخاب کن، به تست‌ها جواب بده و پاسخ تشریحی هر سؤال را از منبع اصلی بررسی کن.</p>
         </div>
       </div>
@@ -40,7 +40,7 @@
           </div>
           <div class="topic-field">
             <label for="topic">مبحث</label>
-            <div class="select-wrap"><select id="topic" disabled><option>مدار منطقی</option></select></div>
+            <div class="select-wrap"><select id="topic" disabled><option>انتخاب مبحث</option></select></div>
           </div>
           <fieldset class="unit-field">
             <legend class="sr-only">فصل‌های تمرین</legend>
@@ -64,7 +64,7 @@
           <section class="panel overview" aria-labelledby="overview-title">
             <div class="section-heading">
               <span class="heading-icon" aria-hidden="true"><span class="icon stack"></span></span>
-              <div><h2 id="overview-title">خلاصه تمرین</h2><p id="overview-topic">مدار منطقی</p></div>
+              <div><h2 id="overview-title">خلاصه تمرین</h2><p id="overview-topic"></p></div>
             </div>
             <dl class="overview-list">
               <div><dt>فصل‌های انتخاب‌شده</dt><dd id="summary-units">—</dd></div>
@@ -94,6 +94,10 @@
             <a class="source-link" id="open-source" target="_blank" rel="noopener">صفحهٔ منبع <span aria-hidden="true">↗</span></a>
           </div>
           <div id="question-content" class="pdf-content"></div>
+          <details id="question-context" hidden>
+            <summary id="context-summary">صورت سؤال مرجع</summary>
+            <div id="context-content"></div>
+          </details>
           <fieldset id="options-field" class="options-field">
             <legend>انتخاب پاسخ</legend>
             <div id="choices" class="choices"></div>
@@ -132,7 +136,7 @@
   <footer class="site-footer"><div class="shell"><span>بانک تست</span><span>تمرین با سؤالات و پاسخ‌های منبع اصلی</span></div></footer>
   <dialog id="sources-dialog" aria-labelledby="sources-title">
     <div class="dialog-header"><h2 id="sources-title">منابع تمرین</h2><form method="dialog"><button aria-label="بستن" class="dialog-close">×</button></form></div>
-    <ul id="source-list" class="source-list"></ul>
+    <div id="source-list"></div>
   </dialog>
 </body>
 </html>
